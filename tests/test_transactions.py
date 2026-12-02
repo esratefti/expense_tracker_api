@@ -6,13 +6,24 @@ client = TestClient(app)
 
 
 def get_token():
-    response = client.post(
-        "/auth/login",
+    client.post(
+        "/auth/register",
         json={
-            "username": "efti123",
+            "username": "efti_test",
+            "email": "efti_test@example.com",
             "password": "mypassword123"
         }
     )
+
+    response = client.post(
+        "/auth/login",
+        json={
+            "username": "efti_test",
+            "password": "mypassword123"
+        }
+    )
+
+    assert response.status_code == 200, f"Login failed: {response.text}"
 
     return response.json()["access_token"]
 
@@ -46,6 +57,7 @@ def test_get_specific_transaction():
         headers={"Authorization": f"Bearer {token}"}
     )
 
+    assert create_response.status_code == 200
     transaction_id = create_response.json()["id"]
 
     response = client.get(
@@ -94,6 +106,7 @@ def test_update_transaction():
         headers={"Authorization": f"Bearer {token}"}
     )
 
+    assert create_response.status_code == 200
     transaction_id = create_response.json()["id"]
 
     response = client.put(
@@ -122,6 +135,7 @@ def test_delete_transaction():
         headers={"Authorization": f"Bearer {token}"}
     )
 
+    assert create_response.status_code == 200
     transaction_id = create_response.json()["id"]
 
     response = client.delete(
